@@ -791,6 +791,9 @@
 
             // Enable export button
             exportJsonBtn.disabled = false;
+
+            // Enable save progress button
+            saveProgressBtn.disabled = false;
         });
 
         // Sync timeline slider with video position on timeupdate
@@ -894,6 +897,158 @@
 
         // Export button click handler
         exportJsonBtn.addEventListener('click', exportJSON);
+
+        // Save Progress button and file input DOM elements
+        const saveProgressBtn = document.getElementById('save-progress-btn');
+        const loadProgressBtn = document.getElementById('load-progress-btn');
+        const loadProgressInput = document.getElementById('load-progress-input');
+
+        // Save Progress function - saves current state to JSON file (includes currentShot)
+        function saveProgress() {
+            // Check if video is loaded (save should be disabled without video)
+            if (!videoPlayer.src || !appState.videoFile) {
+                return;
+            }
+
+            // Build progress object (same as state, includes currentShot)
+            const progressData = {
+                videoFile: appState.videoFile,
+                fps: appState.fps,
+                currentShot: appState.currentShot,
+                shots: appState.shots
+            };
+
+            // Convert to JSON string with 2-space indent for readability
+            const jsonString = JSON.stringify(progressData, null, 2);
+
+            // Create Blob with JSON content
+            const blob = new Blob([jsonString], { type: 'application/json' });
+
+            // Generate filename: strip extension from video filename, add _progress.json
+            const videoBasename = appState.videoFile.replace(/\.[^/.]+$/, '');
+            const filename = `${videoBasename}_progress.json`;
+
+            // Create temporary download link
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(blob);
+            downloadLink.download = filename;
+
+            // Programmatically click the link to trigger download
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+
+            // Clean up
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(downloadLink.href);
+        }
+
+        // Load Progress function - reads JSON file, validates, and restores state
+        function loadProgress(file) {
+            const reader = new FileReader();
+
+            reader.onload = (event) => {
+                try {
+                    const progressData = JSON.parse(event.target.result);
+
+                    // Validate required fields
+                    if (!progressData.videoFile || typeof progressData.videoFile !== 'string') {
+                        alert('Invalid progress file: missing or invalid videoFile field.');
+                        return;
+                    }
+                    if (typeof progressData.fps !== 'number' || progressData.fps <= 0) {
+                        alert('Invalid progress file: missing or invalid fps field.');
+                        return;
+                    }
+                    if (!Array.isArray(progressData.shots) || progressData.shots.length === 0) {
+                        alert('Invalid progress file: missing or invalid shots array.');
+                        return;
+                    }
+                    if (typeof progressData.currentShot !== 'number' ||
+                        progressData.currentShot < 0 ||
+                        progressData.currentShot >= progressData.shots.length) {
+                        // Default to first shot if currentShot is invalid
+                        progressData.currentShot = 0;
+                    }
+
+                    // Validate shots structure
+                    for (let i = 0; i < progressData.shots.length; i++) {
+                        const shot = progressData.shots[i];
+                        if (typeof shot.shot_number !== 'number' || !shot.keypoints || typeof shot.keypoints !== 'object') {
+                            alert(`Invalid progress file: shot ${i + 1} has invalid structure.`);
+                            return;
+                        }
+                    }
+
+                    // Check for video filename mismatch
+                    if (appState.videoFile && appState.videoFile !== progressData.videoFile) {
+                        const proceed = confirm(
+                            `Warning: Progress file is for "${progressData.videoFile}" but current video is "${appState.videoFile}".\n\n` +
+                            'Do you want to load this progress anyway?'
+                        );
+                        if (!proceed) {
+                            return;
+                        }
+                    }
+
+                    // Warn if no video is loaded
+                    if (!videoPlayer.src) {
+                        alert('Note: No video is currently loaded. Please load the video file to see the labels.');
+                    }
+
+                    // Restore state from progress file
+                    appState.videoFile = progressData.videoFile;
+                    appState.fps = progressData.fps;
+                    appState.currentShot = progressData.currentShot;
+                    appState.shots = progressData.shots;
+
+                    // Update all displays
+                    renderShotList();
+                    updateKeypointDisplay();
+
+                    // Update save button state (enable if we now have valid state)
+                    saveProgressBtn.disabled = !appState.videoFile;
+
+                } catch (error) {
+                    alert('Error parsing progress file: ' + error.message);
+                }
+            };
+
+            reader.onerror = () => {
+                alert('Error reading progress file.');
+            };
+
+            reader.readAsText(file);
+        }
+
+        // Save Progress button click handler
+        saveProgressBtn.addEventListener('click', saveProgress);
+
+        // Load Progress button click handler - triggers hidden file input
+        loadProgressBtn.addEventListener('click', () => {
+            loadProgressInput.click();
+        });
+
+        // Load Progress file input change handler
+        loadProgressInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                loadProgress(file);
+            }
+            // Reset file input so the same file can be loaded again
+            loadProgressInput.value = '';
+        });
+
+        // Ctrl+S keyboard shortcut for save (add to existing keydown handler)
+        document.addEventListener('keydown', (event) => {
+            // Ctrl+S to save progress
+            if (event.ctrlKey && event.code === 'KeyS') {
+                event.preventDefault(); // Prevent browser save dialog
+                saveProgress();
+            }
+        });
+
+        // Initialize Save Progress button as disabled until video is loaded
+        saveProgressBtn.disabled = true;
 
         // Initialize keypoint buttons on page load
         generateKeypointButtons();

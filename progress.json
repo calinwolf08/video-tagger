@@ -3,7 +3,7 @@
 		"name": "basketball-shot-video-labeler",
 		"root_path": "/home/calin/projects/video-tagger",
 		"created_at": "2026-01-27T12:00:00.000Z",
-		"updated_at": "2026-01-28T01:20:32.508Z"
+		"updated_at": "2026-01-28T01:23:26.528Z"
 	},
 	"status": "in_progress",
 	"features": [
@@ -381,14 +381,14 @@
 		{
 			"id": "5.0",
 			"name": "Export JSON",
-			"status": "pending",
+			"status": "complete",
 			"parallel_group": 1,
 			"tasks": [
 				{
 					"id": "5.1",
 					"name": "JSON Export",
-					"status": "pending",
-					"phase": "pending",
+					"status": "complete",
+					"phase": "complete",
 					"attempts": 0,
 					"context": {
 						"user_story": "As a developer, I want to export the final labeled data as JSON so that I can use it to test my MediaPipe algorithm.",
@@ -428,7 +428,8 @@
 							"id": "5.1.5",
 							"description": "Disable export button when no video is loaded"
 						}
-					]
+					],
+					"commit_hash": "941ae13ded97e19f989ead66091786f9c92cf972"
 				}
 			]
 		},
