@@ -1,0 +1,341 @@
+{
+  "project": {
+    "name": "basketball-shot-video-labeler",
+    "root_path": "/home/calin/projects/video-tagger",
+    "created_at": "2026-01-27T12:00:00.000Z",
+    "updated_at": "2026-01-27T12:00:00.000Z"
+  },
+  "status": "pending",
+  "features": [
+    {
+      "id": "1.0",
+      "name": "Video Loading",
+      "status": "pending",
+      "parallel_group": 1,
+      "tasks": [
+        {
+          "id": "1.1",
+          "name": "HTML Structure & Styling",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to open an MP4 video file so that I can label its frames. This task creates the foundational HTML document structure that all other features build upon.",
+            "acceptance_criteria": [
+              "Single HTML file created with proper DOCTYPE and structure",
+              "CSS styles embedded in <style> tag with functional layout",
+              "Layout includes: header toolbar area, video player area, playback controls area, shot management area, keypoints area, export area",
+              "Responsive video player container that maintains aspect ratio",
+              "Basic color scheme and spacing for usability (functional, not pretty)"
+            ],
+            "edge_cases": [
+              "Layout should not break on narrow viewports",
+              "Empty states should be visually acceptable (no video loaded yet)"
+            ],
+            "data_model": "No data model for this task - pure HTML/CSS structure.",
+            "technical_notes": "Single HTML file with embedded CSS in <style> tag. Use CSS flexbox/grid for layout. Target layout from design: toolbar at top, large video area, controls below video, shot selector, keypoint buttons, export at bottom. Minimal inline CSS - prioritize simplicity over polish. File structure: video-tagger/index.html"
+          },
+          "subtasks": [
+            { "id": "1.1.1", "description": "Create index.html with DOCTYPE, head (meta, title, style tag), and body structure" },
+            { "id": "1.1.2", "description": "Add CSS for overall page layout using flexbox (header, main content, sections)" },
+            { "id": "1.1.3", "description": "Create placeholder divs for each UI section: toolbar, video-container, controls, shot-management, keypoints, export" },
+            { "id": "1.1.4", "description": "Style video container to properly size and center the video element" },
+            { "id": "1.1.5", "description": "Add basic button and input styling for consistent appearance" }
+          ]
+        },
+        {
+          "id": "1.2",
+          "name": "Video File Loading",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to open an MP4 video file so that I can label its frames.",
+            "acceptance_criteria": [
+              "Can select MP4 file from local filesystem via file input",
+              "Video displays in player area after loading",
+              "Filename is stored for later export",
+              "Drag-and-drop file loading works as alternative to button",
+              "Video shows first frame when loaded"
+            ],
+            "edge_cases": [
+              "Invalid file type selected: Show error message, don't crash",
+              "Large file: Browser handles natively (may take time to load)",
+              "No file selected (cancel): No action, no error"
+            ],
+            "data_model": "State object initialized with: { videoFile: string (filename), fps: 30 (default), currentShot: 0, shots: [] }",
+            "technical_notes": "Use <input type='file' accept='.mp4'> for file selection. Create object URL with URL.createObjectURL(file) to set as video src. Store file.name for export. Add dragover/drop event listeners to video container for drag-drop support. Initialize state object when video loads. File API documentation: FileReader not needed - use object URLs directly for video."
+          },
+          "subtasks": [
+            { "id": "1.2.1", "description": "Add 'Open Video' button and hidden file input with accept='.mp4' to toolbar" },
+            { "id": "1.2.2", "description": "Implement file input change handler: create object URL, set video src, store filename" },
+            { "id": "1.2.3", "description": "Add drag-and-drop handlers (dragover, drop) to video container area" },
+            { "id": "1.2.4", "description": "Initialize global state object with videoFile, fps, currentShot, shots array" },
+            { "id": "1.2.5", "description": "Add video 'loadedmetadata' event handler to pause at first frame and display video" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.0",
+      "name": "Video Playback & Navigation",
+      "status": "pending",
+      "parallel_group": 1,
+      "tasks": [
+        {
+          "id": "2.1",
+          "name": "Playback Controls",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to play, pause, and step through video frames so that I can find the exact frames to label.",
+            "acceptance_criteria": [
+              "Play/pause toggle button works",
+              "Spacebar keyboard shortcut toggles play/pause",
+              "Timeline scrubber shows video progress",
+              "Can click/drag timeline to seek to position",
+              "Current timestamp always visible (MM:SS.ms format)"
+            ],
+            "edge_cases": [
+              "Controls disabled when no video loaded",
+              "Play at end of video: should stop or loop (stop preferred)",
+              "Seeking while playing: should continue playing from new position"
+            ],
+            "data_model": "",
+            "technical_notes": "Use video.play() and video.pause() for playback. video.paused property to check state. Use input type='range' for timeline scrubber, bind to video.currentTime and video.duration. Add 'timeupdate' event listener to sync scrubber position. Spacebar handler: document.addEventListener('keydown', ...) checking e.code === 'Space'. Prevent default on spacebar to avoid page scroll. Format time as MM:SS.ms using video.currentTime."
+          },
+          "subtasks": [
+            { "id": "2.1.1", "description": "Add play/pause button with appropriate icon/text that toggles based on state" },
+            { "id": "2.1.2", "description": "Implement play/pause click handler using video.play()/video.pause()" },
+            { "id": "2.1.3", "description": "Add spacebar keyboard listener for play/pause toggle (with preventDefault)" },
+            { "id": "2.1.4", "description": "Add timeline scrubber (input type='range') with min=0, max=video.duration" },
+            { "id": "2.1.5", "description": "Sync scrubber with video position on 'timeupdate' event and handle scrubber input for seeking" },
+            { "id": "2.1.6", "description": "Add timestamp display showing current time in MM:SS.ms format" }
+          ]
+        },
+        {
+          "id": "2.2",
+          "name": "Frame Navigation",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to step through video frames so that I can find the exact frames to label.",
+            "acceptance_criteria": [
+              "Frame-by-frame forward with right arrow key (when paused)",
+              "Frame-by-frame backward with left arrow key (when paused)",
+              "Current frame number always visible",
+              "Frame display shows: 'Frame: X / Total'"
+            ],
+            "edge_cases": [
+              "At first frame (0), backward step does nothing",
+              "At last frame, forward step does nothing",
+              "Arrow keys only work when video is paused (not during playback)"
+            ],
+            "data_model": "fps: 30 (default, or detected from metadata). Frame calculation: currentFrame = Math.floor(video.currentTime * fps). Total frames = Math.floor(video.duration * fps).",
+            "technical_notes": "HTML5 video doesn't provide true frame access. Workaround: frameTime = 1/fps, video.currentTime += frameTime for next frame, video.currentTime -= frameTime for previous. Use Math.max(0, ...) and Math.min(duration, ...) to clamp. Arrow key handler: check e.code === 'ArrowLeft' or 'ArrowRight'. Only step when video.paused is true. Update frame display on 'timeupdate' event. Consider adding << and >> buttons for larger jumps (10 frames) as bonus."
+          },
+          "subtasks": [
+            { "id": "2.2.1", "description": "Add frame display element showing 'Frame: X / Total' format" },
+            { "id": "2.2.2", "description": "Create stepFrame(direction) function: adjusts video.currentTime by 1/fps, clamped to valid range" },
+            { "id": "2.2.3", "description": "Add arrow key listeners for frame stepping (only when paused)" },
+            { "id": "2.2.4", "description": "Add < and > buttons for frame stepping as mouse alternatives" },
+            { "id": "2.2.5", "description": "Update frame display on 'timeupdate' event using Math.floor(currentTime * fps)" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.0",
+      "name": "Frame Labeling",
+      "status": "pending",
+      "parallel_group": 1,
+      "tasks": [
+        {
+          "id": "3.1",
+          "name": "State Management & Data Model",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to mark the current frame with a specific keypoint label so that I can build ground truth data.",
+            "acceptance_criteria": [
+              "State object properly initialized when video loads",
+              "First shot created automatically with empty keypoints",
+              "State structure matches expected export format",
+              "getCurrentShot() helper returns current shot object",
+              "setKeypoint(keypointId, frameNumber) updates state correctly"
+            ],
+            "edge_cases": [
+              "Setting keypoint when no video loaded: function should check and return early",
+              "Overwriting existing keypoint value: should replace, not append"
+            ],
+            "data_model": "const state = { videoFile: 'filename.mp4', fps: 30, currentShot: 0, shots: [{ shot_number: 1, keypoints: { legs_start_bending: null, leg_bend_low_point: null, ball_low_point: null, ball_starts_upward: null, legs_start_extending: null, arms_most_acute: null, set_point: null, legs_fully_extended: null, arms_fully_extended: null, feet_leave_ground: null, feet_land: null } }] }",
+            "technical_notes": "Define KEYPOINTS constant array with objects: { id: 'legs_start_bending', name: 'Legs start bending', hotkey: '1' } for all 11 keypoints. Create createEmptyShot(shotNumber) helper that returns shot object with null keypoints. Initialize state.shots with one empty shot when video loads. getCurrentShot() returns state.shots[state.currentShot]. setKeypoint(id, frame) sets getCurrentShot().keypoints[id] = frame."
+          },
+          "subtasks": [
+            { "id": "3.1.1", "description": "Define KEYPOINTS constant array with all 11 keypoints (id, name, hotkey)" },
+            { "id": "3.1.2", "description": "Create createEmptyShot(shotNumber) function returning shot object with null keypoints" },
+            { "id": "3.1.3", "description": "Update video load handler to initialize state.shots with one empty shot" },
+            { "id": "3.1.4", "description": "Create getCurrentShot() helper function" },
+            { "id": "3.1.5", "description": "Create setKeypoint(keypointId, frameNumber) function to update current shot" }
+          ]
+        },
+        {
+          "id": "3.2",
+          "name": "Keypoint Labeling UI",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to mark the current frame with a specific keypoint label so that I can build ground truth data.",
+            "acceptance_criteria": [
+              "11 keypoint buttons displayed with labels and hotkey indicators",
+              "Keyboard shortcuts 1-9, 0, - for quick labeling",
+              "Visual confirmation when label applied (brief highlight/flash)",
+              "Can update/overwrite existing label by pressing same hotkey",
+              "Labels show their current frame number if set (e.g., 'Legs bend: F45')"
+            ],
+            "edge_cases": [
+              "Labeling without video loaded: Buttons should be disabled",
+              "Pressing hotkey without video: Should be ignored",
+              "Hotkeys should not trigger when typing in other inputs (if any)"
+            ],
+            "data_model": "Keypoints table: 1='legs_start_bending', 2='leg_bend_low_point', 3='ball_low_point', 4='ball_starts_upward', 5='legs_start_extending', 6='arms_most_acute', 7='set_point', 8='legs_fully_extended', 9='arms_fully_extended', 0='feet_leave_ground', -='feet_land'",
+            "technical_notes": "Generate buttons dynamically from KEYPOINTS array. Button text: '[hotkey]: Name: F{frame}' or '[hotkey]: Name: --' if not set. Click handler calls setKeypoint with current frame. Keyboard handler maps key to keypoint ID and calls setKeypoint. Add CSS class for visual feedback (e.g., .flash) with brief animation. updateKeypointDisplay() function refreshes all button labels from state. Call updateKeypointDisplay() after any state change."
+          },
+          "subtasks": [
+            { "id": "3.2.1", "description": "Generate 11 keypoint buttons dynamically from KEYPOINTS array in keypoints section" },
+            { "id": "3.2.2", "description": "Add click handlers to each button that call setKeypoint with current frame number" },
+            { "id": "3.2.3", "description": "Add keyboard listener for hotkeys 1-9, 0, - mapping to keypoint IDs" },
+            { "id": "3.2.4", "description": "Create updateKeypointDisplay() function to refresh button labels with frame numbers" },
+            { "id": "3.2.5", "description": "Add CSS flash animation and apply to button when keypoint is set" },
+            { "id": "3.2.6", "description": "Disable keypoint buttons and ignore hotkeys when no video is loaded" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.0",
+      "name": "Multi-Shot Management",
+      "status": "pending",
+      "parallel_group": 1,
+      "tasks": [
+        {
+          "id": "4.1",
+          "name": "Shot Management",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to label multiple shots within a single video so that I can efficiently process videos with multiple shooting sequences.",
+            "acceptance_criteria": [
+              "'New Shot' button creates fresh shot and switches to it",
+              "Shot selector/list shows all shots and allows switching",
+              "Current shot number displayed prominently",
+              "Each shot has independent keypoint labels",
+              "Can delete a shot",
+              "'N' hotkey creates new shot"
+            ],
+            "edge_cases": [
+              "Creating new shot with current shot empty: Allow (user may want to skip)",
+              "Deleting only shot: Reset to empty shot 1 (always have at least one shot)",
+              "Switching shots: Update keypoint display to show new shot's labels"
+            ],
+            "data_model": "state.currentShot is 0-indexed into state.shots array. state.shots is array of shot objects. Shot numbers displayed to user are 1-indexed (shot_number property).",
+            "technical_notes": "addNewShot(): push new shot to state.shots, set state.currentShot to new index, update displays. switchToShot(index): set state.currentShot, call updateKeypointDisplay(). deleteShot(): if shots.length > 1, splice current shot, adjust currentShot if needed, else reset to single empty shot. renderShotList(): generate clickable shot indicators showing shot numbers, highlight current. 'N' key handler for new shot."
+          },
+          "subtasks": [
+            { "id": "4.1.1", "description": "Add 'New Shot' button and 'N' hotkey handler that creates new shot and switches to it" },
+            { "id": "4.1.2", "description": "Create shot selector UI showing numbered buttons/tabs for each shot" },
+            { "id": "4.1.3", "description": "Implement switchToShot(index) function and click handlers for shot selector" },
+            { "id": "4.1.4", "description": "Add 'Delete Shot' button with deleteShot() logic (maintain at least one shot)" },
+            { "id": "4.1.5", "description": "Create renderShotList() function and call it on any shot list change" },
+            { "id": "4.1.6", "description": "Add current shot number display in shot management area" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5.0",
+      "name": "Export JSON",
+      "status": "pending",
+      "parallel_group": 1,
+      "tasks": [
+        {
+          "id": "5.1",
+          "name": "JSON Export",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to export the final labeled data as JSON so that I can use it to test my MediaPipe algorithm.",
+            "acceptance_criteria": [
+              "Export button generates JSON file download",
+              "JSON includes video filename",
+              "JSON includes fps value",
+              "JSON includes array of shots with all keypoint frame numbers",
+              "Filename defaults to '{video_name}_labels.json'"
+            ],
+            "edge_cases": [
+              "Export with unlabeled keypoints: Include as null values",
+              "Export with no video loaded: Button should be disabled",
+              "Export with empty shots: Include them (user's choice)"
+            ],
+            "data_model": "Output format: { video: 'filename.mp4', fps: 30, shots: [{ shot_number: 1, keypoints: { legs_start_bending: 45, ... } }] }",
+            "technical_notes": "Create export object from state (exclude currentShot, rename videoFile to video). JSON.stringify with 2-space indent for readability. Create Blob with type 'application/json'. Create <a> element with href=URL.createObjectURL(blob), download='{videoBasename}_labels.json'. Programmatically click the link. Clean up with URL.revokeObjectURL. Strip extension from video filename for export name."
+          },
+          "subtasks": [
+            { "id": "5.1.1", "description": "Add 'Export JSON' button in export section" },
+            { "id": "5.1.2", "description": "Create exportJSON() function that builds export object from state" },
+            { "id": "5.1.3", "description": "Implement Blob creation and download link generation" },
+            { "id": "5.1.4", "description": "Generate filename as '{videoBasename}_labels.json'" },
+            { "id": "5.1.5", "description": "Disable export button when no video is loaded" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6.0",
+      "name": "Save/Load Progress",
+      "status": "pending",
+      "parallel_group": 1,
+      "tasks": [
+        {
+          "id": "6.1",
+          "name": "Progress Persistence",
+          "status": "pending",
+          "phase": "pending",
+          "attempts": 0,
+          "context": {
+            "user_story": "As a developer, I want to save my labeling progress and resume later so that I don't have to complete a video in one session.",
+            "acceptance_criteria": [
+              "Save current state to JSON file (downloads)",
+              "Ctrl+S keyboard shortcut triggers save",
+              "Load state from JSON file restores all shots and labels",
+              "State includes: video filename, fps, all shots with all keypoints",
+              "Warning shown if loading progress for different video than currently loaded"
+            ],
+            "edge_cases": [
+              "Loading progress without video loaded: Should work, but warn that video needs to be loaded",
+              "Loading progress for different video: Show warning but allow (filenames may differ)",
+              "Invalid JSON file: Show error, don't crash",
+              "Save with no video loaded: Should be disabled"
+            ],
+            "data_model": "Progress file format (same as state): { videoFile: 'name.mp4', fps: 30, currentShot: 0, shots: [...] }",
+            "technical_notes": "saveProgress(): same as export but includes currentShot, filename is '{videoBasename}_progress.json'. Ctrl+S handler: e.ctrlKey && e.code === 'KeyS', preventDefault to avoid browser save dialog. loadProgress(): file input accept='.json', FileReader to read as text, JSON.parse, validate structure, assign to state, update all displays. Compare loaded videoFile with current state.videoFile for mismatch warning. Add 'Load Progress' button and file input in toolbar."
+          },
+          "subtasks": [
+            { "id": "6.1.1", "description": "Add 'Save Progress' button in toolbar with saveProgress() function" },
+            { "id": "6.1.2", "description": "Implement Ctrl+S keyboard shortcut for save (with preventDefault)" },
+            { "id": "6.1.3", "description": "Add 'Load Progress' button with hidden file input (accept='.json')" },
+            { "id": "6.1.4", "description": "Create loadProgress() function: read file, parse JSON, validate, update state" },
+            { "id": "6.1.5", "description": "Add video filename mismatch warning when loading progress" },
+            { "id": "6.1.6", "description": "Update all displays (shot list, keypoints) after loading progress" }
+          ]
+        }
+      ]
+    }
+  ]
+}

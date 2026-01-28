@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball Shot Video Labeler</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Main layout container */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            gap: 16px;
+            flex: 1;
+        }
+
+        /* Toolbar section */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        /* Video container section */
+        .video-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            position: relative;
+        }
+
+        .video-container video {
+            max-width: 100%;
+            max-height: 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-placeholder {
+            color: #666;
+            text-align: center;
+        }
+
+        /* Controls section */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .controls-buttons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .controls-info {
+            display: flex;
+            gap: 16px;
+            margin-left: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .timeline {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .timeline input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* Shot management section */
+        .shot-management {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .shot-management-label {
+            font-weight: 500;
+            margin-right: 8px;
+        }
+
+        .shot-list {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .shot-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        /* Keypoints section */
+        .keypoints {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .keypoints-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .keypoints-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        /* Export section */
+        .export {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        /* Button styles */
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: #404040;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.15s ease;
+        }
+
+        button:hover {
+            background-color: #505050;
+        }
+
+        button:active {
+            background-color: #606060;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background-color: #2563eb;
+        }
+
+        button.primary:hover {
+            background-color: #3b82f6;
+        }
+
+        button.danger {
+            background-color: #dc2626;
+        }
+
+        button.danger:hover {
+            background-color: #ef4444;
+        }
+
+        button.shot-btn {
+            min-width: 36px;
+            padding: 8px 12px;
+        }
+
+        button.shot-btn.active {
+            background-color: #2563eb;
+        }
+
+        button.keypoint-btn {
+            text-align: left;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        button.keypoint-btn .hotkey {
+            display: inline-block;
+            width: 20px;
+            font-weight: bold;
+            color: #888;
+        }
+
+        button.keypoint-btn .frame {
+            float: right;
+            color: #888;
+            font-family: monospace;
+        }
+
+        button.keypoint-btn.labeled {
+            background-color: #166534;
+        }
+
+        button.keypoint-btn.labeled:hover {
+            background-color: #15803d;
+        }
+
+        /* Input styles */
+        input[type="file"] {
+            display: none;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #404040;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .controls-info {
+                margin-left: 0;
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .shot-actions {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .keypoints-grid {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                padding: 10px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Toolbar: Open Video, Save Progress, Load Progress -->
+        <div class="toolbar">
+            <input type="file" id="video-input" accept=".mp4,video/mp4">
+            <button id="open-video-btn" class="primary">Open Video</button>
+            <button id="save-progress-btn">Save Progress</button>
+            <input type="file" id="load-progress-input" accept=".json,application/json">
+            <button id="load-progress-btn">Load Progress</button>
+        </div>
+
+        <!-- Video Player Area -->
+        <div class="video-container">
+            <video id="video-player"></video>
+            <div class="video-placeholder">No video loaded. Click "Open Video" to begin.</div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="controls">
+            <div class="controls-buttons">
+                <button id="prev-10-btn" title="Back 10 frames">&lt;&lt;</button>
+                <button id="prev-frame-btn" title="Previous frame">&lt;</button>
+                <button id="play-pause-btn" title="Play/Pause">&#9658;</button>
+                <button id="next-frame-btn" title="Next frame">&gt;</button>
+                <button id="next-10-btn" title="Forward 10 frames">&gt;&gt;</button>
+            </div>
+            <div class="controls-info">
+                <span id="frame-display">Frame: 0 / 0</span>
+                <span id="time-display">0:00.00</span>
+            </div>
+            <div class="timeline">
+                <input type="range" id="timeline-slider" min="0" max="100" value="0">
+            </div>
+        </div>
+
+        <!-- Shot Management -->
+        <div class="shot-management">
+            <span class="shot-management-label">Shot:</span>
+            <div class="shot-list" id="shot-list">
+                <button class="shot-btn active">1</button>
+            </div>
+            <div class="shot-actions">
+                <button id="new-shot-btn">+ New Shot</button>
+                <button id="delete-shot-btn" class="danger">Delete Shot</button>
+            </div>
+        </div>
+
+        <!-- Keypoints -->
+        <div class="keypoints">
+            <div class="keypoints-title">Keypoints (click or use hotkey)</div>
+            <div class="keypoints-grid" id="keypoints-grid">
+                <button class="keypoint-btn" data-keypoint="legs_start_bending">
+                    <span class="hotkey">1</span> Legs start bending <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="leg_bend_low_point">
+                    <span class="hotkey">2</span> Leg bend low point <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="ball_low_point">
+                    <span class="hotkey">3</span> Ball low point <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="ball_starts_upward">
+                    <span class="hotkey">4</span> Ball starts upward <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="legs_start_extending">
+                    <span class="hotkey">5</span> Legs start extending <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="arms_most_acute">
+                    <span class="hotkey">6</span> Arms most acute <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="set_point">
+                    <span class="hotkey">7</span> Set point <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="legs_fully_extended">
+                    <span class="hotkey">8</span> Legs fully extended <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="arms_fully_extended">
+                    <span class="hotkey">9</span> Arms fully extended <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="feet_leave_ground">
+                    <span class="hotkey">0</span> Feet leave ground <span class="frame">--</span>
+                </button>
+                <button class="keypoint-btn" data-keypoint="feet_land">
+                    <span class="hotkey">-</span> Feet land <span class="frame">--</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Export -->
+        <div class="export">
+            <button id="export-json-btn" class="primary">Export JSON</button>
+        </div>
+    </div>
+</body>
+</html>
