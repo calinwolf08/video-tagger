@@ -239,6 +239,16 @@
             background-color: #15803d;
         }
 
+        /* Flash animation for visual feedback when keypoint is set */
+        @keyframes keypoint-flash {
+            0% { background-color: #facc15; }
+            100% { background-color: #166534; }
+        }
+
+        button.keypoint-btn.flash {
+            animation: keypoint-flash 0.3s ease-out;
+        }
+
         /* Input styles */
         input[type="file"] {
             display: none;
@@ -351,39 +361,7 @@
         <div class="keypoints">
             <div class="keypoints-title">Keypoints (click or use hotkey)</div>
             <div class="keypoints-grid" id="keypoints-grid">
-                <button class="keypoint-btn" data-keypoint="legs_start_bending">
-                    <span class="hotkey">1</span> Legs start bending <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="leg_bend_low_point">
-                    <span class="hotkey">2</span> Leg bend low point <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="ball_low_point">
-                    <span class="hotkey">3</span> Ball low point <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="ball_starts_upward">
-                    <span class="hotkey">4</span> Ball starts upward <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="legs_start_extending">
-                    <span class="hotkey">5</span> Legs start extending <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="arms_most_acute">
-                    <span class="hotkey">6</span> Arms most acute <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="set_point">
-                    <span class="hotkey">7</span> Set point <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="legs_fully_extended">
-                    <span class="hotkey">8</span> Legs fully extended <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="arms_fully_extended">
-                    <span class="hotkey">9</span> Arms fully extended <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="feet_leave_ground">
-                    <span class="hotkey">0</span> Feet leave ground <span class="frame">--</span>
-                </button>
-                <button class="keypoint-btn" data-keypoint="feet_land">
-                    <span class="hotkey">-</span> Feet land <span class="frame">--</span>
-                </button>
+                <!-- Buttons generated dynamically from KEYPOINTS array -->
             </div>
         </div>
 
@@ -443,7 +421,80 @@
             const currentShot = getCurrentShot();
             if (currentShot && currentShot.keypoints.hasOwnProperty(keypointId)) {
                 currentShot.keypoints[keypointId] = frameNumber;
+                updateKeypointDisplay();
+                // Trigger flash animation on the button
+                const button = document.querySelector(`[data-keypoint="${keypointId}"]`);
+                if (button) {
+                    button.classList.remove('flash');
+                    // Force reflow to restart animation
+                    void button.offsetWidth;
+                    button.classList.add('flash');
+                }
             }
+        }
+
+        // Update all keypoint button displays with frame numbers from current shot
+        function updateKeypointDisplay() {
+            const currentShot = getCurrentShot();
+            const keypointsGrid = document.getElementById('keypoints-grid');
+            const buttons = keypointsGrid.querySelectorAll('.keypoint-btn');
+
+            buttons.forEach(button => {
+                const keypointId = button.dataset.keypoint;
+                const frameSpan = button.querySelector('.frame');
+                const frameValue = currentShot ? currentShot.keypoints[keypointId] : null;
+
+                if (frameValue !== null && frameValue !== undefined) {
+                    frameSpan.textContent = `F${frameValue}`;
+                    button.classList.add('labeled');
+                } else {
+                    frameSpan.textContent = '--';
+                    button.classList.remove('labeled');
+                }
+            });
+        }
+
+        // Generate keypoint buttons dynamically from KEYPOINTS array
+        function generateKeypointButtons() {
+            const keypointsGrid = document.getElementById('keypoints-grid');
+            keypointsGrid.innerHTML = '';
+
+            KEYPOINTS.forEach(kp => {
+                const button = document.createElement('button');
+                button.className = 'keypoint-btn';
+                button.dataset.keypoint = kp.id;
+                button.disabled = true; // Disabled until video is loaded
+                button.innerHTML = `<span class="hotkey">${kp.hotkey}</span> ${kp.name} <span class="frame">--</span>`;
+
+                // Click handler to set keypoint with current frame
+                button.addEventListener('click', () => {
+                    if (!button.disabled) {
+                        setKeypoint(kp.id, getCurrentFrame());
+                    }
+                });
+
+                keypointsGrid.appendChild(button);
+            });
+        }
+
+        // Enable or disable all keypoint buttons
+        function setKeypointButtonsEnabled(enabled) {
+            const keypointsGrid = document.getElementById('keypoints-grid');
+            const buttons = keypointsGrid.querySelectorAll('.keypoint-btn');
+            buttons.forEach(button => {
+                button.disabled = !enabled;
+            });
+        }
+
+        // Map hotkey to keypoint ID
+        function getKeypointIdByHotkey(hotkey) {
+            const kp = KEYPOINTS.find(k => k.hotkey === hotkey);
+            return kp ? kp.id : null;
+        }
+
+        // Check if video is loaded and ready for labeling
+        function isVideoLoaded() {
+            return videoPlayer.src && appState.shots.length > 0;
         }
 
         // DOM Elements
@@ -576,6 +627,11 @@
 
         // Keyboard listeners for playback control
         document.addEventListener('keydown', (event) => {
+            // Ignore if user is typing in an input field
+            if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+                return;
+            }
+
             // Check if spacebar was pressed
             if (event.code === 'Space') {
                 // Prevent default scrolling behavior
@@ -592,6 +648,20 @@
             if (event.code === 'ArrowRight') {
                 event.preventDefault();
                 stepFrame(1);
+            }
+
+            // Hotkeys 1-9, 0, - for keypoint labeling
+            const hotkeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
+            if (hotkeys.includes(event.key)) {
+                // Only process if video is loaded
+                if (!isVideoLoaded()) {
+                    return;
+                }
+                event.preventDefault();
+                const keypointId = getKeypointIdByHotkey(event.key);
+                if (keypointId) {
+                    setKeypoint(keypointId, getCurrentFrame());
+                }
             }
         });
 
@@ -620,6 +690,10 @@
             nextFrameBtn.disabled = false;
             prev10Btn.disabled = false;
             next10Btn.disabled = false;
+
+            // Enable keypoint buttons and update display
+            setKeypointButtonsEnabled(true);
+            updateKeypointDisplay();
         });
 
         // Sync timeline slider with video position on timeupdate
@@ -681,6 +755,9 @@
                 loadVideoFile(file);
             }
         });
+
+        // Initialize keypoint buttons on page load
+        generateKeypointButtons();
     </script>
 </body>
 </html>
