@@ -392,5 +392,96 @@
             <button id="export-json-btn" class="primary">Export JSON</button>
         </div>
     </div>
+
+    <script>
+        // Global application state
+        const appState = {
+            videoFile: '',
+            fps: 30,
+            currentShot: 0,
+            shots: []
+        };
+
+        // DOM Elements
+        const videoInput = document.getElementById('video-input');
+        const openVideoBtn = document.getElementById('open-video-btn');
+        const videoPlayer = document.getElementById('video-player');
+        const videoContainer = document.querySelector('.video-container');
+        const videoPlaceholder = document.querySelector('.video-placeholder');
+
+        // Open Video button click handler
+        openVideoBtn.addEventListener('click', () => {
+            videoInput.click();
+        });
+
+        // File input change handler
+        videoInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                loadVideoFile(file);
+            }
+        });
+
+        // Load video file function
+        function loadVideoFile(file) {
+            // Validate file type
+            if (!file.type.startsWith('video/') && !file.name.toLowerCase().endsWith('.mp4')) {
+                alert('Invalid file type. Please select an MP4 video file.');
+                return;
+            }
+
+            // Create object URL and set video source
+            const objectUrl = URL.createObjectURL(file);
+            videoPlayer.src = objectUrl;
+
+            // Store filename in state
+            appState.videoFile = file.name;
+
+            // Initialize shots array with first shot if empty
+            if (appState.shots.length === 0) {
+                appState.shots.push({
+                    id: 1,
+                    keypoints: {}
+                });
+            }
+
+            // Hide placeholder and show video
+            videoPlaceholder.style.display = 'none';
+            videoPlayer.style.display = 'block';
+        }
+
+        // Video loadedmetadata event handler
+        videoPlayer.addEventListener('loadedmetadata', () => {
+            // Pause at first frame
+            videoPlayer.pause();
+            videoPlayer.currentTime = 0;
+        });
+
+        // Drag and drop handlers
+        videoContainer.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            videoContainer.style.outline = '2px dashed #2563eb';
+            videoContainer.style.outlineOffset = '-4px';
+        });
+
+        videoContainer.addEventListener('dragleave', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            videoContainer.style.outline = 'none';
+        });
+
+        videoContainer.addEventListener('drop', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            videoContainer.style.outline = 'none';
+
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                loadVideoFile(file);
+            }
+        });
+    </script>
 </body>
 </html>
