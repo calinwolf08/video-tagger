@@ -3,7 +3,7 @@
 		"name": "basketball-shot-video-labeler",
 		"root_path": "/home/calin/projects/video-tagger",
 		"created_at": "2026-01-27T12:00:00.000Z",
-		"updated_at": "2026-01-28T00:22:27.011Z"
+		"updated_at": "2026-01-28T00:25:02.417Z"
 	},
 	"status": "in_progress",
 	"features": [
@@ -117,8 +117,8 @@
 				{
 					"id": "2.1",
 					"name": "Playback Controls",
-					"status": "pending",
-					"phase": "pending",
+					"status": "complete",
+					"phase": "complete",
 					"attempts": 0,
 					"context": {
 						"user_story": "As a developer, I want to play, pause, and step through video frames so that I can find the exact frames to label.",
@@ -162,7 +162,8 @@
 							"id": "2.1.6",
 							"description": "Add timestamp display showing current time in MM:SS.ms format"
 						}
-					]
+					],
+					"commit_hash": "d8daf7116fcaa09ff95e01a13bc7a1fc50e62963"
 				},
 				{
 					"id": "2.2",

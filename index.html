@@ -408,6 +408,11 @@
         const videoPlayer = document.getElementById('video-player');
         const videoContainer = document.querySelector('.video-container');
         const videoPlaceholder = document.querySelector('.video-placeholder');
+        const frameDisplay = document.getElementById('frame-display');
+        const prevFrameBtn = document.getElementById('prev-frame-btn');
+        const nextFrameBtn = document.getElementById('next-frame-btn');
+        const prev10Btn = document.getElementById('prev-10-btn');
+        const next10Btn = document.getElementById('next-10-btn');
 
         // Open Video button click handler
         openVideoBtn.addEventListener('click', () => {
@@ -463,6 +468,35 @@
             return `${mins}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
         }
 
+        // Helper function to get current frame number
+        function getCurrentFrame() {
+            return Math.floor(videoPlayer.currentTime * appState.fps);
+        }
+
+        // Helper function to get total frames
+        function getTotalFrames() {
+            if (!videoPlayer.duration || isNaN(videoPlayer.duration)) return 0;
+            return Math.floor(videoPlayer.duration * appState.fps);
+        }
+
+        // Update frame display with current and total frames
+        function updateFrameDisplay() {
+            const currentFrame = getCurrentFrame();
+            const totalFrames = getTotalFrames();
+            frameDisplay.textContent = `Frame: ${currentFrame} / ${totalFrames}`;
+        }
+
+        // Step video by specified number of frames (positive = forward, negative = backward)
+        function stepFrame(direction) {
+            if (!videoPlayer.src || !videoPlayer.paused) return;
+
+            const frameTime = 1 / appState.fps;
+            const newTime = videoPlayer.currentTime + (direction * frameTime);
+
+            // Clamp to valid range [0, duration]
+            videoPlayer.currentTime = Math.max(0, Math.min(videoPlayer.duration, newTime));
+        }
+
         // Update play/pause button icon based on video state
         function updatePlayPauseButton() {
             if (videoPlayer.paused) {
@@ -498,7 +532,7 @@
             updatePlayPauseButton();
         });
 
-        // Spacebar keyboard listener for play/pause toggle
+        // Keyboard listeners for playback control
         document.addEventListener('keydown', (event) => {
             // Check if spacebar was pressed
             if (event.code === 'Space') {
@@ -506,7 +540,24 @@
                 event.preventDefault();
                 togglePlayPause();
             }
+
+            // Arrow keys for frame stepping (only when paused)
+            if (event.code === 'ArrowLeft') {
+                event.preventDefault();
+                stepFrame(-1);
+            }
+
+            if (event.code === 'ArrowRight') {
+                event.preventDefault();
+                stepFrame(1);
+            }
         });
+
+        // Frame stepping button click handlers
+        prevFrameBtn.addEventListener('click', () => stepFrame(-1));
+        nextFrameBtn.addEventListener('click', () => stepFrame(1));
+        prev10Btn.addEventListener('click', () => stepFrame(-10));
+        next10Btn.addEventListener('click', () => stepFrame(10));
 
         // Update timeline slider max value when video metadata is loaded
         videoPlayer.addEventListener('loadedmetadata', () => {
@@ -518,10 +569,15 @@
             timelineSlider.max = videoPlayer.duration;
             timelineSlider.value = 0;
             timeDisplay.textContent = formatTime(0);
+            updateFrameDisplay();
 
             // Enable controls when video is loaded
             playPauseBtn.disabled = false;
             timelineSlider.disabled = false;
+            prevFrameBtn.disabled = false;
+            nextFrameBtn.disabled = false;
+            prev10Btn.disabled = false;
+            next10Btn.disabled = false;
         });
 
         // Sync timeline slider with video position on timeupdate
@@ -530,6 +586,7 @@
                 timelineSlider.value = videoPlayer.currentTime;
             }
             timeDisplay.textContent = formatTime(videoPlayer.currentTime);
+            updateFrameDisplay();
         });
 
         // Track if user is dragging the scrubber
@@ -541,6 +598,7 @@
             const seekTime = parseFloat(event.target.value);
             videoPlayer.currentTime = seekTime;
             timeDisplay.textContent = formatTime(seekTime);
+            updateFrameDisplay();
         });
 
         // Reset seeking flag when user finishes dragging
@@ -551,6 +609,10 @@
         // Initialize controls as disabled until video is loaded
         playPauseBtn.disabled = true;
         timelineSlider.disabled = true;
+        prevFrameBtn.disabled = true;
+        nextFrameBtn.disabled = true;
+        prev10Btn.disabled = true;
+        next10Btn.disabled = true;
 
         // Drag and drop handlers
         videoContainer.addEventListener('dragover', (event) => {
