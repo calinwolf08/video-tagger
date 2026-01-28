@@ -588,6 +588,7 @@
         const next10Btn = document.getElementById('next-10-btn');
         const newShotBtn = document.getElementById('new-shot-btn');
         const deleteShotBtn = document.getElementById('delete-shot-btn');
+        const exportJsonBtn = document.getElementById('export-json-btn');
 
         // Shot management button event handlers
         newShotBtn.addEventListener('click', addNewShot);
@@ -787,6 +788,9 @@
             // Enable keypoint buttons and update display
             setKeypointButtonsEnabled(true);
             updateKeypointDisplay();
+
+            // Enable export button
+            exportJsonBtn.disabled = false;
         });
 
         // Sync timeline slider with video position on timeupdate
@@ -822,6 +826,7 @@
         nextFrameBtn.disabled = true;
         prev10Btn.disabled = true;
         next10Btn.disabled = true;
+        exportJsonBtn.disabled = true;
 
         // Drag and drop handlers
         videoContainer.addEventListener('dragover', (event) => {
@@ -848,6 +853,47 @@
                 loadVideoFile(file);
             }
         });
+
+        // Export JSON function - builds export object from state and triggers download
+        function exportJSON() {
+            // Check if video is loaded
+            if (!videoPlayer.src || !appState.videoFile) {
+                return;
+            }
+
+            // Build export object (exclude currentShot, rename videoFile to video)
+            const exportData = {
+                video: appState.videoFile,
+                fps: appState.fps,
+                shots: appState.shots
+            };
+
+            // Convert to JSON string with 2-space indent for readability
+            const jsonString = JSON.stringify(exportData, null, 2);
+
+            // Create Blob with JSON content
+            const blob = new Blob([jsonString], { type: 'application/json' });
+
+            // Generate filename: strip extension from video filename, add _labels.json
+            const videoBasename = appState.videoFile.replace(/\.[^/.]+$/, '');
+            const filename = `${videoBasename}_labels.json`;
+
+            // Create temporary download link
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(blob);
+            downloadLink.download = filename;
+
+            // Programmatically click the link to trigger download
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+
+            // Clean up
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(downloadLink.href);
+        }
+
+        // Export button click handler
+        exportJsonBtn.addEventListener('click', exportJSON);
 
         // Initialize keypoint buttons on page load
         generateKeypointButtons();

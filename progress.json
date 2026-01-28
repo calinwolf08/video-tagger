@@ -3,7 +3,7 @@
 		"name": "basketball-shot-video-labeler",
 		"root_path": "/home/calin/projects/video-tagger",
 		"created_at": "2026-01-27T12:00:00.000Z",
-		"updated_at": "2026-01-28T00:32:11.790Z"
+		"updated_at": "2026-01-28T01:20:32.508Z"
 	},
 	"status": "in_progress",
 	"features": [
@@ -321,14 +321,14 @@
 		{
 			"id": "4.0",
 			"name": "Multi-Shot Management",
-			"status": "pending",
+			"status": "complete",
 			"parallel_group": 1,
 			"tasks": [
 				{
 					"id": "4.1",
 					"name": "Shot Management",
-					"status": "pending",
-					"phase": "pending",
+					"status": "complete",
+					"phase": "complete",
 					"attempts": 0,
 					"context": {
 						"user_story": "As a developer, I want to label multiple shots within a single video so that I can efficiently process videos with multiple shooting sequences.",
@@ -373,7 +373,8 @@
 							"id": "4.1.6",
 							"description": "Add current shot number display in shot management area"
 						}
-					]
+					],
+					"commit_hash": "22bb23e2a81ea6e7e2241d6c4ea97a74074284ee"
 				}
 			]
 		},
