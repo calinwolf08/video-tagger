@@ -412,6 +412,84 @@
             return appState.shots[appState.currentShot];
         }
 
+        // Add a new shot and switch to it
+        function addNewShot() {
+            // Only allow if video is loaded
+            if (!videoPlayer.src) {
+                return;
+            }
+            const newShotNumber = appState.shots.length + 1;
+            appState.shots.push(createEmptyShot(newShotNumber));
+            appState.currentShot = appState.shots.length - 1;
+            renderShotList();
+            updateKeypointDisplay();
+        }
+
+        // Switch to a specific shot by index
+        function switchToShot(index) {
+            if (index < 0 || index >= appState.shots.length) {
+                return;
+            }
+            appState.currentShot = index;
+            renderShotList();
+            updateKeypointDisplay();
+        }
+
+        // Delete the current shot
+        function deleteShot() {
+            if (appState.shots.length > 1) {
+                // Remove the current shot
+                appState.shots.splice(appState.currentShot, 1);
+                // Renumber remaining shots
+                appState.shots.forEach((shot, i) => {
+                    shot.shot_number = i + 1;
+                });
+                // Adjust currentShot if needed
+                if (appState.currentShot >= appState.shots.length) {
+                    appState.currentShot = appState.shots.length - 1;
+                }
+            } else {
+                // Reset to single empty shot
+                appState.shots = [createEmptyShot(1)];
+                appState.currentShot = 0;
+            }
+            renderShotList();
+            updateKeypointDisplay();
+        }
+
+        // Render the shot list UI
+        function renderShotList() {
+            const shotList = document.getElementById('shot-list');
+            shotList.innerHTML = '';
+
+            appState.shots.forEach((shot, index) => {
+                const button = document.createElement('button');
+                button.className = 'shot-btn';
+                if (index === appState.currentShot) {
+                    button.classList.add('active');
+                }
+                button.textContent = shot.shot_number;
+                button.addEventListener('click', () => {
+                    switchToShot(index);
+                });
+                shotList.appendChild(button);
+            });
+
+            // Update current shot display
+            updateCurrentShotDisplay();
+        }
+
+        // Update the current shot number display
+        function updateCurrentShotDisplay() {
+            const label = document.querySelector('.shot-management-label');
+            const currentShot = getCurrentShot();
+            if (currentShot) {
+                label.textContent = `Shot ${currentShot.shot_number} of ${appState.shots.length}:`;
+            } else {
+                label.textContent = 'Shot:';
+            }
+        }
+
         // Set keypoint value for current shot
         function setKeypoint(keypointId, frameNumber) {
             // Check if video is loaded
@@ -508,6 +586,12 @@
         const nextFrameBtn = document.getElementById('next-frame-btn');
         const prev10Btn = document.getElementById('prev-10-btn');
         const next10Btn = document.getElementById('next-10-btn');
+        const newShotBtn = document.getElementById('new-shot-btn');
+        const deleteShotBtn = document.getElementById('delete-shot-btn');
+
+        // Shot management button event handlers
+        newShotBtn.addEventListener('click', addNewShot);
+        deleteShotBtn.addEventListener('click', deleteShot);
 
         // Open Video button click handler
         openVideoBtn.addEventListener('click', () => {
@@ -546,6 +630,9 @@
             // Hide placeholder and show video
             videoPlaceholder.style.display = 'none';
             videoPlayer.style.display = 'block';
+
+            // Render shot list with initial state
+            renderShotList();
         }
 
         // Playback Controls - DOM Elements
@@ -662,6 +749,12 @@
                 if (keypointId) {
                     setKeypoint(keypointId, getCurrentFrame());
                 }
+            }
+
+            // 'N' key for new shot
+            if (event.key === 'n' || event.key === 'N') {
+                event.preventDefault();
+                addNewShot();
             }
         });
 
