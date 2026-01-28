@@ -450,12 +450,107 @@
             videoPlayer.style.display = 'block';
         }
 
-        // Video loadedmetadata event handler
+        // Playback Controls - DOM Elements
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const timelineSlider = document.getElementById('timeline-slider');
+        const timeDisplay = document.getElementById('time-display');
+
+        // Helper function to format time as MM:SS.ms
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 100);
+            return `${mins}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+        }
+
+        // Update play/pause button icon based on video state
+        function updatePlayPauseButton() {
+            if (videoPlayer.paused) {
+                playPauseBtn.innerHTML = '&#9658;'; // Play icon (►)
+                playPauseBtn.title = 'Play';
+            } else {
+                playPauseBtn.innerHTML = '&#10074;&#10074;'; // Pause icon (❚❚)
+                playPauseBtn.title = 'Pause';
+            }
+        }
+
+        // Toggle play/pause
+        function togglePlayPause() {
+            if (!videoPlayer.src) return; // No video loaded
+
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+            } else {
+                videoPlayer.pause();
+            }
+        }
+
+        // Play/Pause button click handler
+        playPauseBtn.addEventListener('click', togglePlayPause);
+
+        // Update button icon when play/pause state changes
+        videoPlayer.addEventListener('play', updatePlayPauseButton);
+        videoPlayer.addEventListener('pause', updatePlayPauseButton);
+
+        // Stop at end of video (don't loop)
+        videoPlayer.addEventListener('ended', () => {
+            videoPlayer.pause();
+            updatePlayPauseButton();
+        });
+
+        // Spacebar keyboard listener for play/pause toggle
+        document.addEventListener('keydown', (event) => {
+            // Check if spacebar was pressed
+            if (event.code === 'Space') {
+                // Prevent default scrolling behavior
+                event.preventDefault();
+                togglePlayPause();
+            }
+        });
+
+        // Update timeline slider max value when video metadata is loaded
         videoPlayer.addEventListener('loadedmetadata', () => {
             // Pause at first frame
             videoPlayer.pause();
             videoPlayer.currentTime = 0;
+
+            // Set timeline slider range based on video duration
+            timelineSlider.max = videoPlayer.duration;
+            timelineSlider.value = 0;
+            timeDisplay.textContent = formatTime(0);
+
+            // Enable controls when video is loaded
+            playPauseBtn.disabled = false;
+            timelineSlider.disabled = false;
         });
+
+        // Sync timeline slider with video position on timeupdate
+        videoPlayer.addEventListener('timeupdate', () => {
+            if (!isSeeking) {
+                timelineSlider.value = videoPlayer.currentTime;
+            }
+            timeDisplay.textContent = formatTime(videoPlayer.currentTime);
+        });
+
+        // Track if user is dragging the scrubber
+        let isSeeking = false;
+
+        // Handle scrubber input for seeking
+        timelineSlider.addEventListener('input', (event) => {
+            isSeeking = true;
+            const seekTime = parseFloat(event.target.value);
+            videoPlayer.currentTime = seekTime;
+            timeDisplay.textContent = formatTime(seekTime);
+        });
+
+        // Reset seeking flag when user finishes dragging
+        timelineSlider.addEventListener('change', () => {
+            isSeeking = false;
+        });
+
+        // Initialize controls as disabled until video is loaded
+        playPauseBtn.disabled = true;
+        timelineSlider.disabled = true;
 
         // Drag and drop handlers
         videoContainer.addEventListener('dragover', (event) => {
