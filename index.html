@@ -394,6 +394,33 @@
     </div>
 
     <script>
+        // Keypoints constant array with all 11 keypoints
+        const KEYPOINTS = [
+            { id: 'legs_start_bending', name: 'Legs start bending', hotkey: '1' },
+            { id: 'leg_bend_low_point', name: 'Leg bend low point', hotkey: '2' },
+            { id: 'ball_low_point', name: 'Ball low point', hotkey: '3' },
+            { id: 'ball_starts_upward', name: 'Ball starts upward', hotkey: '4' },
+            { id: 'legs_start_extending', name: 'Legs start extending', hotkey: '5' },
+            { id: 'arms_most_acute', name: 'Arms most acute', hotkey: '6' },
+            { id: 'set_point', name: 'Set point', hotkey: '7' },
+            { id: 'legs_fully_extended', name: 'Legs fully extended', hotkey: '8' },
+            { id: 'arms_fully_extended', name: 'Arms fully extended', hotkey: '9' },
+            { id: 'feet_leave_ground', name: 'Feet leave ground', hotkey: '0' },
+            { id: 'feet_land', name: 'Feet land', hotkey: '-' }
+        ];
+
+        // Create an empty shot object with null keypoints
+        function createEmptyShot(shotNumber) {
+            const keypoints = {};
+            KEYPOINTS.forEach(kp => {
+                keypoints[kp.id] = null;
+            });
+            return {
+                shot_number: shotNumber,
+                keypoints: keypoints
+            };
+        }
+
         // Global application state
         const appState = {
             videoFile: '',
@@ -401,6 +428,23 @@
             currentShot: 0,
             shots: []
         };
+
+        // Get current shot object
+        function getCurrentShot() {
+            return appState.shots[appState.currentShot];
+        }
+
+        // Set keypoint value for current shot
+        function setKeypoint(keypointId, frameNumber) {
+            // Check if video is loaded
+            if (!videoPlayer.src || appState.shots.length === 0) {
+                return;
+            }
+            const currentShot = getCurrentShot();
+            if (currentShot && currentShot.keypoints.hasOwnProperty(keypointId)) {
+                currentShot.keypoints[keypointId] = frameNumber;
+            }
+        }
 
         // DOM Elements
         const videoInput = document.getElementById('video-input');
@@ -444,10 +488,8 @@
 
             // Initialize shots array with first shot if empty
             if (appState.shots.length === 0) {
-                appState.shots.push({
-                    id: 1,
-                    keypoints: {}
-                });
+                appState.shots.push(createEmptyShot(1));
+                appState.currentShot = 0;
             }
 
             // Hide placeholder and show video
